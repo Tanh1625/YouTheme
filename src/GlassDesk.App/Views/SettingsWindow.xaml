@@ -1,0 +1,394 @@
+<Window x:Class="GlassDesk.App.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Cài đặt GlassDesk"
+        Width="520" Height="680"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Foreground="{StaticResource GlassTextPrimary}">
+    <Border Background="#CC141B26"
+            BorderBrush="{StaticResource GlassBorderSubtle}"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="18">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="12" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="12" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Draggable Header -->
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="Cấu hình GlassDesk" FontSize="19" FontWeight="Bold" VerticalAlignment="Center" />
+                <Button Grid.Column="1"
+                        Style="{StaticResource GlassIconButtonStyle}"
+                        Width="30" Height="30"
+                        Click="CancelBtn_OnClick"
+                        ToolTip="Đóng">
+                    <TextBlock Text="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="11" />
+                </Button>
+            </Grid>
+
+            <ScrollViewer x:Name="MainScrollViewer" Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+                <StackPanel>
+                    <!-- TÙY CHỈNH GIAO DIỆN & MẪU -->
+                    <TextBlock Text="TÙY CHỈNH GIAO DIỆN &amp; MẪU" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentBlue}" Margin="0,0,0,8" />
+
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="CmbPresets"
+                                  Grid.Column="0"
+                                  Style="{StaticResource GlassComboBoxStyle}"
+                                  DisplayMemberPath="Name"
+                                  SelectedValuePath="Id"
+                                  Height="32"
+                                  SelectionChanged="CmbPresets_OnSelectionChanged" />
+                        <Button x:Name="BtnToggleEditMode"
+                                Grid.Column="2"
+                                Style="{StaticResource GlassActionButtonStyle}"
+                                Padding="12,6"
+                                Height="32"
+                                FontWeight="SemiBold"
+                                Click="ToggleEditModeBtn_OnClick">
+                            <TextBlock x:Name="EditModeBtnText" Text="Chỉnh sửa giao diện" />
+                        </Button>
+                        <Button x:Name="BtnRevertDefault"
+                                Grid.Column="4"
+                                Style="{StaticResource GlassActionButtonStyle}"
+                                Content="Về mặc định"
+                                Padding="10,6"
+                                Height="32"
+                                Click="RevertDefaultBtn_OnClick"
+                                ToolTip="Khôi phục cài đặt giao diện (font, kính, màu lyric, vị trí, kích thước...) về mặc định ban đầu" />
+                    </Grid>
+
+                    <!-- Lock Hint when NOT in Edit Mode -->
+                    <Border x:Name="PresetLockedBanner"
+                            Background="#1858B8FF"
+                            BorderBrush="#4458B8FF"
+                            BorderThickness="1"
+                            CornerRadius="7"
+                            Padding="10,7"
+                            Margin="0,0,0,10">
+                        <TextBlock Text="Hiển thị: Bật/tắt · Ghim: Luôn nổi trên mọi giao diện · Khóa: Cố định vị trí (tick tại đây hoặc dùng ổ khóa trên Dynamic Island)."
+                                   FontSize="11"
+                                   TextWrapping="Wrap"
+                                   Foreground="{StaticResource GlassTextSecondary}" />
+                    </Border>
+
+                    <!-- Widget Cards (Hiển thị / Ẩn / Ghim) -->
+                    <ItemsControl x:Name="WidgetCardsList">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#18FFFFFF"
+                                        BorderBrush="#2CFFFFFF"
+                                        BorderThickness="1"
+                                        CornerRadius="7"
+                                        Padding="10,8"
+                                        Margin="3">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="6" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Grid.Row="0" Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource GlassTextPrimary}" TextTrimming="CharacterEllipsis" />
+                                        <StackPanel Grid.Row="2" Orientation="Horizontal">
+                                            <CheckBox Content="Hiển thị"
+                                                      IsChecked="{Binding Enabled, Mode=TwoWay}"
+                                                      Foreground="{StaticResource GlassTextSecondary}"
+                                                      FontSize="11"
+                                                      Margin="0,0,8,0"
+                                                      Checked="WidgetCardToggle_OnChanged"
+                                                      Unchecked="WidgetCardToggle_OnChanged" />
+                                            <CheckBox Content="Ghim"
+                                                      IsChecked="{Binding AlwaysOnTop, Mode=TwoWay}"
+                                                      Foreground="{StaticResource GlassTextSecondary}"
+                                                      FontSize="11"
+                                                      Margin="0,0,8,0"
+                                                      ToolTip="Ghim hiển thị trên mọi cửa sổ / giao diện"
+                                                      Checked="WidgetCardToggle_OnChanged"
+                                                      Unchecked="WidgetCardToggle_OnChanged" />
+                                            <CheckBox Content="Khóa"
+                                                      IsChecked="{Binding Pinned, Mode=TwoWay}"
+                                                      Foreground="{StaticResource GlassTextSecondary}"
+                                                      FontSize="11"
+                                                      ToolTip="Khóa vị trí &amp; kích thước (bỏ tick để xê dịch)"
+                                                      Checked="WidgetCardToggle_OnChanged"
+                                                      Unchecked="WidgetCardToggle_OnChanged" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Advanced Layout Editor (ONLY visible when Edit Mode is unlocked) -->
+                    <Border x:Name="EditModePanel"
+                            Visibility="Collapsed"
+                            Background="#1658B8FF"
+                            BorderBrush="#5558B8FF"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12"
+                            Margin="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock Text="CHẾ ĐỘ CHỈNH SỬA ĐANG BẬT — Kéo trực tiếp hoặc kéo góc widget trên màn hình để đổi vị trí &amp; kích thước"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="#FF8CD4FF"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,10" />
+
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="135" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Font chữ chung:" VerticalAlignment="Center" />
+                                <ComboBox x:Name="CmbFontFamily"
+                                          Grid.Column="1"
+                                          Style="{StaticResource GlassComboBoxStyle}"
+                                          Height="30"
+                                          SelectionChanged="CmbFontFamily_OnSelectionChanged" />
+                            </Grid>
+
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="135" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Kiểu đồng hồ:" VerticalAlignment="Center" />
+                                <ComboBox x:Name="CmbClockStyle"
+                                          Grid.Column="1"
+                                          Style="{StaticResource GlassComboBoxStyle}"
+                                          Height="30"
+                                          SelectionChanged="CmbClockStyle_OnSelectionChanged">
+                                    <ComboBoxItem Tag="ModernStacked" Content="Hiện đại xếp dọc (Giống mẫu)" />
+                                    <ComboBoxItem Tag="MinimalInline" Content="Tối giản 1 hàng (Giờ | Ngày)" />
+                                    <ComboBoxItem Tag="EditorialSplit" Content="Thanh lịch cỡ lớn (Có giây)" />
+                                    <ComboBoxItem Tag="GlassCard" Content="Đóng khung kính mờ (Có giây)" />
+                                </ComboBox>
+                            </Grid>
+
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="135" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Font đồng hồ:" VerticalAlignment="Center" />
+                                <ComboBox x:Name="CmbClockFontFamily"
+                                          Grid.Column="1"
+                                          Style="{StaticResource GlassComboBoxStyle}"
+                                          Height="30"
+                                          SelectionChanged="CmbClockFontFamily_OnSelectionChanged" />
+                            </Grid>
+
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="135" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Kiểu kính:" VerticalAlignment="Center" />
+                                <ComboBox x:Name="CmbGlassStyle" Grid.Column="1" Style="{StaticResource GlassComboBoxStyle}" Height="30" SelectionChanged="CmbGlassStyle_OnSelectionChanged">
+                                    <ComboBoxItem Tag="ClearBlur" Content="Kính mờ trong suốt (Blur)" />
+                                    <ComboBoxItem Tag="CrystalGlass" Content="Kính pha lê trong suốt (Glass)" />
+                                    <ComboBoxItem Tag="Acrylic" Content="Kính Acrylic" />
+                                </ComboBox>
+                            </Grid>
+
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="135" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Kiểu lời bài hát:" VerticalAlignment="Center" />
+                                <ComboBox x:Name="CmbLyricLayout" Grid.Column="1" Style="{StaticResource GlassComboBoxStyle}" Height="30" SelectionChanged="CmbLyricLayout_OnSelectionChanged">
+                                    <ComboBoxItem Tag="FloatingMultiLine" Content="Chữ nổi nhiều dòng" />
+                                    <ComboBoxItem Tag="FloatingKaraoke" Content="Chữ nổi chạy màu từng từ" />
+                                    <ComboBoxItem Tag="CompactPill" Content="Thanh Pill gọn (1 dòng đóng khung)" />
+                                </ComboBox>
+                            </Grid>
+
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="135" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Hiệu ứng lời:" VerticalAlignment="Center" />
+                                <ComboBox x:Name="CmbLyricStyle" Grid.Column="1" Style="{StaticResource GlassComboBoxStyle}" Height="30" SelectionChanged="CmbLyricStyle_OnSelectionChanged">
+                                    <ComboBoxItem Tag="Fade" Content="Mờ dần êm ái (CapCut Fade)" />
+                                    <ComboBoxItem Tag="SlideUp" Content="Trượt lên mờ dần (Slide Up)" />
+                                    <ComboBoxItem Tag="ScalePop" Content="Phóng nhẹ nổi bật (Pop)" />
+                                    <ComboBoxItem Tag="Typewriter" Content="Gõ chữ từng ký tự (Typewriter)" />
+                                    <ComboBoxItem Tag="GlowBlur" Content="Nhòe sáng xuất hiện (Blur)" />
+                                    <ComboBoxItem Tag="Instant" Content="Chuyển trực tiếp (Instant)" />
+                                </ComboBox>
+                            </Grid>
+
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="135" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Màu câu đang hát:" VerticalAlignment="Center" />
+                                <StackPanel x:Name="SettingsHighlightSwatches" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" />
+                            </Grid>
+
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="135" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Màu lời thường:" VerticalAlignment="Center" />
+                                <StackPanel x:Name="SettingsTextSwatches" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" />
+                            </Grid>
+
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="135" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="42" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Độ mờ lớp kính:" VerticalAlignment="Center" />
+                                <Slider x:Name="SliderGlassOpacity"
+                                        Grid.Column="1"
+                                        Style="{StaticResource GlassSliderStyle}"
+                                        Minimum="0"
+                                        Maximum="120"
+                                        Value="24"
+                                        VerticalAlignment="Center"
+                                        ValueChanged="SliderGlassOpacity_OnValueChanged" />
+                                <TextBlock x:Name="GlassOpacityText" Grid.Column="2" Text="9%" TextAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource GlassTextSecondary}" />
+                            </Grid>
+
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="135" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="42" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Cỡ Floating Dock:" VerticalAlignment="Center" />
+                                <Slider x:Name="SliderDockScale"
+                                        Grid.Column="1"
+                                        Style="{StaticResource GlassSliderStyle}"
+                                        Minimum="0.75"
+                                        Maximum="1.5"
+                                        TickFrequency="0.05"
+                                        IsSnapToTickEnabled="True"
+                                        Value="1.0"
+                                        VerticalAlignment="Center"
+                                        ValueChanged="SliderDockScale_OnValueChanged" />
+                                <TextBlock x:Name="DockScaleText" Grid.Column="2" Text="100%" TextAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource GlassTextSecondary}" />
+                            </Grid>
+
+                            <!-- Save / Update / Delete Presets -->
+                            <Grid Margin="0,4,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Background="#22FFFFFF" BorderBrush="#38FFFFFF" BorderThickness="1" CornerRadius="7" Padding="8,0">
+                                    <TextBox x:Name="TxtNewPresetName"
+                                             Background="Transparent"
+                                             BorderThickness="0"
+                                             Foreground="{StaticResource GlassTextPrimary}"
+                                             CaretBrush="{StaticResource GlassTextPrimary}"
+                                             Height="28"
+                                             VerticalContentAlignment="Center"
+                                             ToolTip="Nhập tên mẫu giao diện mới" />
+                                </Border>
+                                <Button Grid.Column="2" Style="{StaticResource GlassActionButtonStyle}" Content="+ Lưu mẫu mới" Padding="10,6" Click="SaveNewPresetBtn_OnClick" />
+                            </Grid>
+
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource GlassActionButtonStyle}" Content="Cập nhật mẫu đang chọn" Padding="10,6" Margin="0,0,8,0" Click="UpdateActivePresetBtn_OnClick" />
+                                <Button x:Name="BtnDeletePreset" Style="{StaticResource GlassDangerButtonStyle}" Content="Xóa mẫu" Padding="10,6" Margin="0,0,8,0" Click="DeletePresetBtn_OnClick" />
+                                <Button Style="{StaticResource GlassActionButtonStyle}" Content="Đặt lại vị trí" Padding="10,6" Click="ResetPosBtn_OnClick" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- System & Behavior Section -->
+                    <TextBlock Text="HỆ THỐNG &amp; HÀNH VI" FontSize="11" FontWeight="Bold" Foreground="{StaticResource GlassTextMuted}" Margin="0,16,0,6" />
+                    <CheckBox x:Name="ChkPauseFullscreen" Content="Tạm dừng Audio FFT khi chơi game / Fullscreen" Foreground="{StaticResource GlassTextPrimary}" Margin="0,4" />
+                    <CheckBox x:Name="ChkLyricsLookup" Content="Tự động tải lời bài hát đồng bộ (LRCLIB)" Foreground="{StaticResource GlassTextPrimary}" Margin="0,4" />
+                    <CheckBox x:Name="ChkAutoStart" Content="Tự khởi động cùng Windows" Foreground="{StaticResource GlassTextPrimary}" Margin="0,4" />
+                    <CheckBox x:Name="ChkSyncTaskbar" Content="Đồng bộ Dock với Taskbar Windows (icon &amp; app đang mở)" Foreground="{StaticResource GlassTextPrimary}" Margin="0,4" />
+                    <CheckBox x:Name="Chk24h" Content="Định dạng đồng hồ 24 giờ" Foreground="{StaticResource GlassTextPrimary}" Margin="0,4" />
+                    <CheckBox x:Name="ChkShowLunar" Content="Hiển thị ngày Âm lịch trên đồng hồ" Foreground="{StaticResource GlassTextPrimary}" Margin="0,4" />
+
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="135" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Taskbar Windows:" VerticalAlignment="Center" />
+                        <ComboBox x:Name="CmbTaskbarMode" Grid.Column="1" Style="{StaticResource GlassComboBoxStyle}" Height="30">
+                            <ComboBoxItem Tag="HideNative" Content="Ẩn luôn khi dùng app (Tắt app tự hiện lại)" />
+                            <ComboBoxItem Tag="AutoHide" Content="Tự động ẩn (Rê chuột xuống đáy để hiện)" />
+                            <ComboBoxItem Tag="Keep" Content="Luôn hiển thị cố định" />
+                        </ComboBox>
+                    </Grid>
+
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="135" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Ngôn ngữ:" VerticalAlignment="Center" />
+                        <ComboBox x:Name="CmbLanguage" Grid.Column="1" Style="{StaticResource GlassComboBoxStyle}" Height="30">
+                            <ComboBoxItem Tag="vi" Content="Tiếng Việt" />
+                            <ComboBoxItem Tag="en" Content="English" />
+                        </ComboBox>
+                    </Grid>
+
+                    <TextBlock Text="TÙY CHỈNH DOCK &amp; FILE HUB" FontSize="11" FontWeight="Bold" Foreground="{StaticResource GlassTextMuted}" Margin="0,14,0,6" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                        <Button Style="{StaticResource GlassActionButtonStyle}" Content="+ Ghim App vào Dock" Padding="12,6" Click="AddDockPin_OnClick" Margin="0,0,8,0" />
+                        <Button Style="{StaticResource GlassActionButtonStyle}" Content="+ Ghim Thư mục vào File Hub" Padding="12,6" Click="AddFavoriteFolder_OnClick" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Footer -->
+            <Grid Grid.Row="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0"
+                        HorizontalAlignment="Left"
+                        Style="{StaticResource GlassDangerButtonStyle}"
+                        Content="Tắt ứng dụng"
+                        Padding="12,7"
+                        FontWeight="SemiBold"
+                        Click="ExitAppBtn_OnClick"
+                        ToolTip="Thoát GlassDesk và khôi phục Taskbar Windows" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Style="{StaticResource GlassActionButtonStyle}" Content="Đóng" Width="74" Margin="0,0,8,0" Padding="0,7" Click="CancelBtn_OnClick" />
+                    <Button Style="{StaticResource GlassActionButtonStyle}" Content="Lưu" Width="82" FontWeight="SemiBold" Padding="0,7" Click="SaveBtn_OnClick" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

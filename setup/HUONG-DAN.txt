@@ -1,0 +1,23 @@
+GLASSDESK - HUONG DAN SU DUNG & CAI DAT NHANH
+=============================================
+
+1. CAI DAT CHO NGUOI NHAN
+-------------------------
+- Cach 1 (Khuyen dung): Bam dup file `Setup-GlassDesk.bat` de tu dong kiem tra moi truong,
+  chep ung dung vao may, tao shortcut ngoai Desktop va Start Menu.
+- Cach 2 (Chay ngay khong can cai): Bam dup truc tiep `GlassDesk.App.exe`.
+
+2. PHIM TAT & THAO TAC NHANH
+----------------------------
+- Alt + Space           : Bat / tat File & App Hub.
+- Ctrl + Alt + Shift + T: Khoi phuc khan cap thanh Taskbar mac dinh cua Windows.
+- Bieu tuong Banh rang tren Dock (hoac Khay he thong / Tray): Mo Cai dat GlassDesk.
+- Dynamic Island (Loi bai hat):
+  + Bieu tuong Bang mau: Doi kieu hien thi (Nhieu dong / Karaoke / Pill gon), hieu ung & mau chu.
+  + Bieu tuong O khoa  : Khoa / Mo khoa vi tri truc tiep.
+  + Keo the sat mep trai hoac phai man hinh de tu dong can le chu.
+
+3. GO CAI DAT
+-------------
+- Chay `Uninstall-GlassDesk.bat` (hoac vao Start Menu -> GlassDesk -> Go cai dat GlassDesk).
+  Trinh go se tu dong tat app, khoi phuc Taskbar Windows ve nguyen ban va xoa shortcut.

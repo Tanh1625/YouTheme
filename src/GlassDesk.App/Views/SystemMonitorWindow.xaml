@@ -1,0 +1,158 @@
+<Window x:Class="GlassDesk.App.Views.SystemMonitorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="332" Height="272"
+        ResizeMode="NoResize">
+    <Border x:Name="CardBorder"
+            Background="{DynamicResource GlassWindowTintBrush}"
+            BorderBrush="{StaticResource GlassBorderSubtle}"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="12">
+        <Viewbox Stretch="Uniform">
+            <Grid Width="304" Height="244">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="10" />
+                <RowDefinition Height="116" />
+                <RowDefinition Height="10" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="8" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <DockPanel Grid.Row="0">
+                <TextBlock x:Name="HeaderLabel"
+                           Text="HỆ THỐNG"
+                           FontSize="10.5"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource GlassTextMuted}"
+                           VerticalAlignment="Center" />
+                <Button x:Name="LockBtn"
+                        Visibility="Collapsed"
+                        DockPanel.Dock="Right"
+                        Style="{StaticResource GlassIconButtonStyle}"
+                        Width="18" Height="16"
+                        Margin="6,0,0,0"
+                        Click="LockBtn_OnClick"
+                        ToolTip="Khóa layer (vào Cài đặt để mở khóa)">
+                    <TextBlock x:Name="LockIcon" Text="&#xE785;" FontFamily="Segoe MDL2 Assets" FontSize="9.5" Foreground="{StaticResource GlassTextMuted}" />
+                </Button>
+                <TextBlock x:Name="UptimeText"
+                           Text="Đã chạy 0:00"
+                           FontSize="10.5"
+                           Foreground="{StaticResource GlassTextMuted}"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Right" />
+            </DockPanel>
+
+            <!-- CPU Circle + Audio Visualizer -->
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="108" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- CPU Gauge -->
+                <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+                    <Grid Width="72" Height="72">
+                        <Ellipse Stroke="#28FFFFFF" StrokeThickness="6" />
+                        <Path x:Name="CpuArcPath" Stroke="#FF58B8FF" StrokeThickness="6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        <TextBlock x:Name="CpuPercentText"
+                                   Text="0%"
+                                   FontSize="17"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource GlassTextPrimary}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+                    <TextBlock Text="CPU" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource GlassTextSecondary}" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                    <TextBlock x:Name="CpuDetailText" Text="0.0 GHz · 0 luồng" FontSize="9.5" Foreground="{StaticResource GlassTextMuted}" HorizontalAlignment="Center" />
+                </StackPanel>
+
+                <!-- Audio Spectrum -->
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="72" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="#0CFFFFFF" CornerRadius="8" Padding="8,6">
+                        <Canvas x:Name="SpectrumCanvas" ClipToBounds="True" />
+                    </Border>
+
+                    <TextBlock x:Name="AudioVolText"
+                               Grid.Row="1"
+                               Margin="0,5,0,0"
+                               Text="Âm thanh · 0%"
+                               FontSize="10.5"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource GlassTextSecondary}"
+                               HorizontalAlignment="Center" />
+
+                    <TextBlock x:Name="AudioDeviceText"
+                               Grid.Row="2"
+                               Text="Default Audio Device"
+                               FontSize="9.5"
+                               Foreground="{StaticResource GlassTextMuted}"
+                               HorizontalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" />
+                </Grid>
+            </Grid>
+
+            <!-- RAM & Battery -->
+            <Grid Grid.Row="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <DockPanel Margin="0,0,0,3">
+                        <TextBlock Text="RAM" FontSize="10" FontWeight="Bold" Foreground="{StaticResource GlassTextMuted}" />
+                        <TextBlock x:Name="RamDetailText" Text="0.0 / 0.0 GB · 0%" FontSize="10" Foreground="{StaticResource GlassTextSecondary}" HorizontalAlignment="Right" />
+                    </DockPanel>
+                    <ProgressBar x:Name="RamProgress" Height="4" Minimum="0" Maximum="100" Value="0"
+                                 Foreground="#FF58B8FF" Background="#28FFFFFF" BorderThickness="0" />
+                </StackPanel>
+
+                <TextBlock x:Name="BatteryText"
+                           Grid.Column="1"
+                           Margin="12,0,0,0"
+                           VerticalAlignment="Center"
+                           Text="Pin 100%"
+                           FontSize="10.5"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource GlassTextSecondary}" />
+            </Grid>
+
+            <!-- Network Sparkline -->
+            <Grid Grid.Row="6">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <DockPanel Grid.Row="0">
+                    <TextBlock x:Name="NetworkHeaderLabel" Text="MẠNG" FontSize="10" FontWeight="Bold" Foreground="{StaticResource GlassTextMuted}" />
+                    <TextBlock x:Name="NetworkSpeedText"
+                               Text="↓ 0 KB/s   ↑ 0 KB/s"
+                               FontSize="10"
+                               Foreground="{StaticResource GlassTextSecondary}"
+                               HorizontalAlignment="Right" />
+                </DockPanel>
+
+                <Border Grid.Row="1" Margin="0,4,0,0" Background="#0AFFFFFF" CornerRadius="8" Padding="4">
+                    <Grid>
+                        <Polyline x:Name="NetDownLine" Stroke="#FF5CE0A0" StrokeThickness="1.5" StrokeLineJoin="Round" />
+                        <Polyline x:Name="NetUpLine" Stroke="#FFB48EFF" StrokeThickness="1.3" StrokeLineJoin="Round" Opacity="0.85" />
+                    </Grid>
+                </Border>
+            </Grid>
+            </Grid>
+        </Viewbox>
+    </Border>
+</Window>

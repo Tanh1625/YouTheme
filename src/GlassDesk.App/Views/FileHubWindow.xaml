@@ -1,0 +1,158 @@
+<Window x:Class="GlassDesk.App.Views.FileHubWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="740" Height="450"
+        ResizeMode="NoResize">
+    <Border x:Name="CardBorder"
+            Background="{DynamicResource GlassWindowTintBrush}"
+            BorderBrush="{StaticResource GlassBorderSubtle}"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="12">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="38" />
+                <RowDefinition Height="10" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Top Toolbar -->
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="170" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource GlassIconButtonStyle}" Width="28" Height="28" Click="BackBtn_OnClick" ToolTip="Quay lại">
+                        <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="12" />
+                    </Button>
+                    <Button Style="{StaticResource GlassIconButtonStyle}" Width="28" Height="28" Margin="2,0" Click="UpBtn_OnClick" ToolTip="Thư mục cha">
+                        <TextBlock Text="&#xE74A;" FontFamily="Segoe MDL2 Assets" FontSize="12" />
+                    </Button>
+                    <Button Style="{StaticResource GlassIconButtonStyle}" Width="28" Height="28" Click="RefreshBtn_OnClick" ToolTip="Làm mới">
+                        <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="12" />
+                    </Button>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock x:Name="FolderTitleText" Text="Desktop" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource GlassTextPrimary}" />
+                    <TextBlock x:Name="ItemCountText" Text=" · 0 mục" FontSize="12" Foreground="{StaticResource GlassTextMuted}" Margin="4,1,0,0" />
+                </StackPanel>
+
+                <Border Grid.Column="2" Background="#22FFFFFF" CornerRadius="14" Padding="10,4" VerticalAlignment="Center" Margin="0,0,8,0">
+                    <TextBox x:Name="SearchBox"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             Foreground="{StaticResource GlassTextPrimary}"
+                             CaretBrush="{StaticResource GlassTextPrimary}"
+                             FontSize="12"
+                             VerticalContentAlignment="Center"
+                             TextChanged="SearchBox_OnTextChanged" />
+                </Border>
+
+                <StackPanel Grid.Column="3" Orientation="Horizontal">
+                    <Button x:Name="LockBtn" Visibility="Collapsed" Style="{StaticResource GlassIconButtonStyle}" Width="28" Height="28" Margin="0,0,4,0" Click="LockBtn_OnClick" ToolTip="Khóa layer (vào Cài đặt để mở khóa)">
+                        <TextBlock x:Name="LockIcon" Text="&#xE785;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="{StaticResource GlassTextSecondary}" />
+                    </Button>
+                    <Button Style="{StaticResource GlassIconButtonStyle}" Width="28" Height="28" Click="CloseBtn_OnClick" ToolTip="Ẩn (Alt+Space)">
+                        <TextBlock Text="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="11" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- Sidebar + Item Grid -->
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="168" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Left Sidebar -->
+                <Border Grid.Column="0" Background="#0AFFFFFF" CornerRadius="8" Padding="8">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock Text="Mục ưa thích" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource GlassTextMuted}" Margin="6,2,0,4" />
+                            <ItemsControl x:Name="FavoritesList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource GlassIconButtonStyle}"
+                                                HorizontalContentAlignment="Left"
+                                                Padding="8,5"
+                                                Margin="0,1"
+                                                Tag="{Binding Path}"
+                                                Click="SidebarBtn_OnClick">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding IconGlyph}" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource AccentBlue}" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding Label}" FontSize="12" Foreground="{StaticResource GlassTextPrimary}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" Width="110" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Text="Vị trí" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource GlassTextMuted}" Margin="6,10,0,4" />
+                            <ItemsControl x:Name="LocationsList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource GlassIconButtonStyle}"
+                                                HorizontalContentAlignment="Left"
+                                                Padding="8,5"
+                                                Margin="0,1"
+                                                Tag="{Binding Path}"
+                                                Click="SidebarBtn_OnClick">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding IconGlyph}" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource GlassTextSecondary}" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding Label}" FontSize="12" Foreground="{StaticResource GlassTextPrimary}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" Width="110" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
+                <!-- Main File Grid -->
+                <Border Grid.Column="2" Background="#06FFFFFF" CornerRadius="8" Padding="8">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="EntriesGrid">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource GlassIconButtonStyle}"
+                                            Width="92" Height="84"
+                                            Margin="4"
+                                            Padding="4"
+                                            Tag="{Binding}"
+                                            MouseDoubleClick="EntryItem_OnDoubleClick"
+                                            ToolTip="{Binding FullPath}">
+                                        <StackPanel HorizontalAlignment="Center">
+                                            <Image Source="{Binding Icon}" Width="40" Height="40" HorizontalAlignment="Center" />
+                                            <TextBlock Text="{Binding Name}"
+                                                       Margin="0,5,0,0"
+                                                       FontSize="11"
+                                                       Foreground="{StaticResource GlassTextPrimary}"
+                                                       TextAlignment="Center"
+                                                       TextWrapping="Wrap"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       MaxHeight="28"
+                                                       Width="82" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

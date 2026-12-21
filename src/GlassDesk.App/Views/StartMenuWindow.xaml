@@ -1,0 +1,259 @@
+<Window x:Class="GlassDesk.App.Views.StartMenuWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="640" Height="640"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False">
+    <Border Background="{DynamicResource GlassWindowTintBrush}"
+            BorderBrush="{StaticResource GlassBorderSubtle}"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="22,18,22,12">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="38" />
+                <RowDefinition Height="14" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="10" />
+                <RowDefinition Height="44" />
+            </Grid.RowDefinitions>
+
+            <!-- Search Pill (Windows 11 style) -->
+            <Border Grid.Row="0" Background="#26FFFFFF" BorderBrush="#40FFFFFF" BorderThickness="1" CornerRadius="19" Padding="14,0">
+                <DockPanel>
+                    <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource AccentBlue}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <TextBox x:Name="SearchBox"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             Foreground="{StaticResource GlassTextPrimary}"
+                             CaretBrush="{StaticResource GlassTextPrimary}"
+                             FontSize="13"
+                             VerticalContentAlignment="Center"
+                             TextChanged="SearchBox_OnTextChanged" />
+                </DockPanel>
+            </Border>
+
+            <!-- Main Scrollable Body -->
+            <ScrollViewer x:Name="StartScrollViewer" Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+                <StackPanel x:Name="DefaultStartView">
+                    <!-- Pinned Header -->
+                    <Grid Margin="4,0,4,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Pinned" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource GlassTextPrimary}" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Style="{StaticResource GlassActionButtonStyle}" Padding="10,4" Click="ToggleShowAllBtn_OnClick">
+                            <TextBlock x:Name="ShowAllBtnText" Text="Show all ▾" FontSize="11" Foreground="{StaticResource GlassTextSecondary}" />
+                        </Button>
+                    </Grid>
+
+                    <!-- Pinned 6-Column Grid -->
+                    <ItemsControl x:Name="PinnedAppsGrid">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="6" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource GlassIconButtonStyle}"
+                                        Height="76"
+                                        Margin="2"
+                                        Padding="4"
+                                        Tag="{Binding}"
+                                        Click="AppItemBtn_OnClick"
+                                        ToolTip="{Binding Name}">
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Image Source="{Binding Icon}" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{Binding Name}"
+                                                   Margin="0,6,0,0"
+                                                   FontSize="11"
+                                                   Foreground="{StaticResource GlassTextPrimary}"
+                                                   TextAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Width="82" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Recent Section (3-Column Windows 11 style) -->
+                    <TextBlock x:Name="RecentHeader" Text="Recent" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource GlassTextPrimary}" Margin="4,14,4,8" />
+                    <ItemsControl x:Name="RecentGrid">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="3" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource GlassIconButtonStyle}"
+                                        Height="48"
+                                        HorizontalContentAlignment="Left"
+                                        Padding="8,4"
+                                        Margin="2"
+                                        Tag="{Binding}"
+                                        Click="RecentItemBtn_OnClick"
+                                        ToolTip="{Binding TargetPath}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="28" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Image Grid.Column="0" Source="{Binding Icon}" Width="24" Height="24" RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontSize="11.5" FontWeight="Medium" Foreground="{StaticResource GlassTextPrimary}" TextTrimming="CharacterEllipsis" Width="138" />
+                                            <TextBlock Text="{Binding Subtitle}" FontSize="10" Foreground="{StaticResource GlassTextMuted}" TextTrimming="CharacterEllipsis" Width="138" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- All Apps / Categories Section -->
+                    <Grid Margin="4,16,4,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="AllSectionTitle" Text="All" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource GlassTextPrimary}" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Style="{StaticResource GlassActionButtonStyle}" Padding="10,4" Click="ToggleCategoryViewBtn_OnClick">
+                            <TextBlock x:Name="ViewModeBtnText" Text="View: Category" FontSize="11" Foreground="{StaticResource GlassTextSecondary}" />
+                        </Button>
+                    </Grid>
+
+                    <!-- Windows 11 25H2 Category Cards Grid -->
+                    <ItemsControl x:Name="CategoryGrid">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="4" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="4">
+                                    <Button Style="{StaticResource GlassActionButtonStyle}"
+                                            Height="112"
+                                            Padding="10"
+                                            Background="#18FFFFFF"
+                                            BorderBrush="#30FFFFFF"
+                                            Tag="{Binding}"
+                                            Click="CategoryCardBtn_OnClick"
+                                            ToolTip="{Binding Title}">
+                                        <UniformGrid Columns="2" Rows="2" Width="88" Height="88">
+                                            <Image Source="{Binding Icon0}" Width="30" Height="30" Margin="4" RenderOptions.BitmapScalingMode="HighQuality" />
+                                            <Image Source="{Binding Icon1}" Width="30" Height="30" Margin="4" RenderOptions.BitmapScalingMode="HighQuality" />
+                                            <Image Source="{Binding Icon2}" Width="30" Height="30" Margin="4" RenderOptions.BitmapScalingMode="HighQuality" />
+                                            <Image Source="{Binding Icon3}" Width="30" Height="30" Margin="4" RenderOptions.BitmapScalingMode="HighQuality" />
+                                        </UniformGrid>
+                                    </Button>
+                                    <TextBlock Text="{Binding Title}"
+                                               Margin="0,5,0,0"
+                                               FontSize="11"
+                                               Foreground="{StaticResource GlassTextSecondary}"
+                                               HorizontalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Flat Virtualized All Apps / Search Results List -->
+                    <ListBox x:Name="AllAppsList"
+                             Visibility="Collapsed"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                             VirtualizingPanel.IsVirtualizing="True"
+                             VirtualizingPanel.VirtualizationMode="Recycling">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="Margin" Value="0,1" />
+                                <Setter Property="Background" Value="Transparent" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <ContentPresenter />
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource GlassIconButtonStyle}"
+                                        Height="38"
+                                        HorizontalContentAlignment="Left"
+                                        Padding="10,4"
+                                        Tag="{Binding}"
+                                        Click="AppItemBtn_OnClick"
+                                        ToolTip="{Binding Name}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Image Source="{Binding Icon}" Width="22" Height="22" RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding Name}"
+                                                   Margin="12,0,0,0"
+                                                   FontSize="12"
+                                                   Foreground="{StaticResource GlassTextPrimary}"
+                                                   VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Footer Bar (User + Power) -->
+            <Border Grid.Row="4" BorderBrush="#28FFFFFF" BorderThickness="0,1,0,0" Padding="6,8,6,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="28" Height="28" CornerRadius="14" Background="#36FFFFFF" Margin="0,0,10,0">
+                            <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource GlassTextPrimary}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock x:Name="UserNameText" Text="Admin" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource GlassTextPrimary}" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource GlassIconButtonStyle}" Height="30" Padding="10,0" Margin="0,0,4,0" Click="WinSettingsBtn_OnClick" ToolTip="Windows Settings">
+                            <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                        </Button>
+                        <Button Style="{StaticResource GlassIconButtonStyle}" Height="30" Padding="10,0" Margin="0,0,4,0" Click="LockBtn_OnClick" ToolTip="Khóa màn hình">
+                            <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                        </Button>
+                        <Button x:Name="PowerBtn" Style="{StaticResource GlassIconButtonStyle}" Width="34" Height="30" Click="PowerBtn_OnClick" ToolTip="Nguồn (Sleep / Restart / Shutdown)">
+                            <TextBlock Text="&#xE7E8;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                        </Button>
+                    </StackPanel>
+
+                    <Popup x:Name="PowerPopup" PlacementTarget="{Binding ElementName=PowerBtn}" Placement="Top" StaysOpen="False" AllowsTransparency="True">
+                        <Border Background="#E0161E2C" BorderBrush="#48FFFFFF" BorderThickness="1" CornerRadius="8" Padding="6" Margin="0,0,0,4">
+                            <StackPanel Width="140">
+                                <Button Style="{StaticResource GlassIconButtonStyle}" HorizontalContentAlignment="Left" Padding="10,6" Click="SleepBtn_OnClick">
+                                    <TextBlock Text="Ngủ (Sleep)" FontSize="12" />
+                                </Button>
+                                <Button Style="{StaticResource GlassIconButtonStyle}" HorizontalContentAlignment="Left" Padding="10,6" Click="RestartBtn_OnClick">
+                                    <TextBlock Text="Khởi động lại" FontSize="12" />
+                                </Button>
+                                <Button Style="{StaticResource GlassIconButtonStyle}" HorizontalContentAlignment="Left" Padding="10,6" Click="ShutdownBtn_OnClick">
+                                    <TextBlock Text="Tắt máy" FontSize="12" />
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </Popup>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
